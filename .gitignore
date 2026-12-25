@@ -1,0 +1,10 @@
+data/private/
+__pycache__/
+.pytest_cache/
+
+.venv/
+*.pyc
+hand.txt
+topup.txt
+fix.txt
+labels/

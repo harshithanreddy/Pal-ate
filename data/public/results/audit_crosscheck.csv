@@ -1,0 +1,3 @@
+finding,topics,k,n,share,lo,hi,note
+"Balance findings (audit 1, 2, 4): dominated Pals, tuning outliers, element trends",balance,26,578,0.04498269896193772,0.03087953884453262,0.06509434820651358,"Provisional until melee is tested. Reviews show whether players raise balance at all, not whether specific Pals are dominated."
+Work coverage (audit 3): thin work-suitability coverage,base_automation,14,578,0.02422145328719723,0.014481930511359695,0.04024361678536161,Closest review topic. Players rarely discuss work levels.

@@ -1,0 +1,37 @@
+id,sentiment,topics,reason
+en_0010,positive,praise,he mentioned he likes the game but became lazy
+en_0012,negative,other,complains about breeding and guild chest along with base worker work priority 
+en_0015,positive,praise,sarcastic about how he got defeated
+en_0031,positive,other,complains about main story quest but loves the game
+en_0035,positive,praise,has no complaints
+en_0051,positive,praise,has no complaints
+en_0060,positive,praise,has no complaints
+en_0077,positive,praise|multiplayer_servers,mentions about a shared game
+en_0096,positive,praise|pal_ai,pals get stuck to the wall
+en_0098,positive,praise,sarcastic comment
+en_0104,positive,praise,talks about his love for lunaris
+en_0144,mixed,grind|content_depth|praise,talks about strengths but also mentions a lot of negatives
+en_0145,positive,other,calls the graphics childish 
+en_0147,positive,praise|grind,mentions about grind
+en_0148,positive,praise|grind,tells about how he grinds for hours
+en_0151,positive,praise,has no complaints
+en_0169,positive,praise|grind,suggests to change settings to reduce grind
+en_0170,positive,base_automation|controls_ui|content_depth,mentions the said complaints
+en_0192,positive,praise,finds the game cute
+en_0196,positive,praise|grind,wishes for reduced grind
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

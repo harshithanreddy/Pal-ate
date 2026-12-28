@@ -151,6 +151,13 @@ def render():
                     "Topic precision (95% CI)": g.apply(lambda r: ci(r, "topic_precision", "prec_lo", "prec_hi"), axis=1),
                     "Topic recall (95% CI)": g.apply(lambda r: ci(r, "topic_recall", "rec_lo", "rec_hi"), axis=1)}),
                     hide_index=True)
+            mp = config.pub() / "results" / "mood_agreement.csv"
+            if mp.exists():
+                m = pd.read_csv(mp).set_index("measure")
+                line = lambda name: f"{int(m.loc[name, 'k'])} of {int(m.loc[name, 'n'])} ({m.loc[name, 'share']:.1%})"
+                st.caption("Almost every review is positive, so sentiment accuracy looks high: always answering \"positive\" would "
+                           f"match {line('random sample: always answering positive')}. On reviews with an AI complaint tag, the AI and "
+                           f"the hand reading agree on {line('reviews with an AI complaint tag: AI and hand agree')}.")
             if bt.exists():
                 t = pd.read_csv(bt)
                 if "reference" not in t:
@@ -169,7 +176,10 @@ def render():
                     st.caption("Precision is exact for the AI's complaint tags (all were checked). Recall uses a random "
                                "sample of reviews with no AI complaint tag, scaled up; its interval is a bootstrap.")
                     for ref, g in ca.groupby("reference", sort=False):
-                        st.write("**Blind labels**" if ref == "blind" else "**After adjudication** (optimistic; not independent)")
+                        st.write({"blind": "**Original blind labels**",
+                                  "corrected": "**With five labels corrected.** Five thumbs-down reviews had been read as positive, so the "
+                                               "author reread them, knowing they were in doubt. These five are not blind."}
+                                 .get(ref, "**After adjudication** (optimistic; not independent)"))
                         st.dataframe(pd.DataFrame({
                             "Topic": g["topic"].map(LABEL), "AI tags": g["ai_tags"],
                             "Precision (95% CI)": g.apply(lambda r: ci(r, "precision", "prec_lo", "prec_hi"), axis=1),

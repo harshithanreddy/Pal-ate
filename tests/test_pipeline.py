@@ -127,3 +127,29 @@ def test_sample_is_blind_and_seeded(env):
     validate.make_sample(10, 7)
     assert open(p, encoding="utf-8").read() == first
     assert "grind" not in first.split("\n", 1)[1]  # model labels not leaked
+
+
+def test_mood_agreement_shows_the_always_positive_baseline():
+    row = lambda s, t="praise": {"sentiment": s, "topics": t}
+    model = {"en_0001": row("positive"), "en_0002": row("mixed", "grind"), "en_0003": row("negative", "grind"), "en_0004": row("positive")}
+    hand = {"en_0001": row("positive"), "en_0002": row("positive"), "en_0003": row("mixed", "grind")}
+    m = validate.mood_agreement(model, hand, {"en_0001": "random", "en_0002": "random", "en_0003": "topup_census"}).set_index("measure")
+    kn = lambda name: tuple(m.loc[name, ["k", "n"]])
+    assert kn("random sample: AI and hand agree") == (1, 2)
+    assert kn("random sample: always answering positive") == (2, 2)
+    assert kn("reviews with an AI complaint tag: AI and hand agree") == (0, 2)
+    assert kn("AI says mixed or negative: hand says so too") == (1, 2)
+    assert kn("all reviews: estimated agreement") == (2, 4)
+
+
+def test_reread_labels_overlay_without_touching_the_blind_ones(env):
+    blind = {"en_0001": {"sentiment": "positive", "topics": "praise"}, "en_0002": {"sentiment": "positive", "topics": "praise"}}
+    path = config.pub() / "hand_reread.csv"
+    assert validate.read_reread(blind) == {}
+    path.write_text("id,sentiment,topics,reason\nen_0001,mixed,grind|pal_ai,second look\n", encoding="utf-8")
+    fixed = validate.adjudicated_reference(blind, validate.read_reread(blind))
+    assert fixed["en_0001"] == {"sentiment": "mixed", "topics": "grind|pal_ai"}
+    assert blind["en_0001"]["sentiment"] == "positive" and fixed["en_0002"] == blind["en_0002"]
+    path.write_text("id,sentiment,topics,reason\nen_0001,mixed,crafting,second look\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        validate.read_reread(blind)

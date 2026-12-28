@@ -98,7 +98,25 @@ def main():
     a2.xaxis_date(); a2.spines[["top", "right"]].set_visible(False)
     a2.set_title("Time window each sample covers (newest ~200 per language)", fontsize=10)
     a2.tick_params(axis="x", rotation=30); _save(fig, "fig5_sentiment_and_windows.png", out)
-    print(f"saved 5 figures to {out}")
+    audit = config.pub() / "validation_complaint_audit.csv"
+    n_fig = 5
+    if audit.exists():
+        ca = pd.read_csv(audit); ca = ca[(ca["reference"] == "corrected") & ca["topic"].isin(config.COMPLAINT_TOPICS)]
+        ca = ca.assign(hand=ca["tp"] + ca["fn_in_tagged"] + ca["fn_untagged_est"]).set_index("topic")
+        top = [t for t in ("grind", "content_depth", "controls_ui", "base_automation", "pal_ai", "crashes_bugs", "balance") if t in ca.index]
+        NICE = {"grind": "Grind", "content_depth": "Endgame\ncontent", "controls_ui": "Controls\n/ UI", "base_automation": "Base\nautomation",
+                "pal_ai": "Pal\nbehaviour", "crashes_bugs": "Crashes\n/ bugs", "balance": "Balance"}
+        fig, ax = plt.subplots(figsize=(8, 3.9))
+        for k, (col, lab, color) in enumerate((("ai_tags", "AI complaint tags", "#c0561e"), ("hand", "Hand-checked estimate", "#2a6bb0"))):
+            for j, t in enumerate(top):
+                v = ca.loc[t, col]; x = j + (k - .5) * .36
+                ax.bar(x, v, .36, color=color, label=lab if j == 0 else None)
+                ax.text(x, v + .3, f"{v:.0f}" if v == round(v) else f"~{v:.0f}", ha="center", fontsize=9)
+        ax.set_xticks(range(len(top))); ax.set_xticklabels([NICE[t] for t in top], fontsize=9); ax.set_ylim(0, 21)
+        ax.yaxis.set_major_locator(mt.MaxNLocator(integer=True)); ax.set_ylabel("English reviews raising the topic"); ax.set_title("English: complaint tags by the AI vs the hand reading", loc="left", fontsize=11, fontweight="bold")
+        ax.spines[["top", "right"]].set_visible(False); ax.legend(frameon=False)
+        _save(fig, "fig6_ai_vs_hand.png", out); n_fig = 6
+    print(f"saved {n_fig} figures to {out}")
 
 
 def mdates(ts):

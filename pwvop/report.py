@@ -4,7 +4,7 @@ Writes CSVs to data/public/results/. Complaint shares are reported two ways:
   negmix = only negative/mixed reviews, where a complaint is a main point
 """
 import pandas as pd
-from . import analyze, config
+from . import analyze, config, labels, validate
 
 
 def _fmt(r):
@@ -66,6 +66,16 @@ def main():
         xc.to_csv(out / "audit_crosscheck.csv", index=False)
         print("\n== Cross-check with the Pal Balance Audit (reviews mentioning the mapped topic) ==")
         print(xc.assign(cell=xc.apply(_fmt, axis=1))[["finding", "topics", "cell"]].to_string(index=False))
+
+    hand = config.pub() / "hand_labels.csv"
+    if hand.exists():
+        first = labels.read_labels(hand)
+        corrected = validate.adjudicated_reference(first, validate.read_reread(first))
+        mood = validate.mood_agreement(labels.read_labels(config.pub() / "labels.csv"), corrected,
+                                       validate.read_design(), exclude=analyze.load_exclusions()["id"])
+        mood.to_csv(out / "mood_agreement.csv", index=False)
+        print("\n== Mood: AI against the hand reading (with rereads), English ==")
+        print(mood.round(3).to_string(index=False))
 
     print(f"\nCSVs saved to {out}")
 

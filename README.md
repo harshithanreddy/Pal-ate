@@ -8,10 +8,9 @@ A small analytics project on public Steam reviews of Palworld (English, Japanese
 
 | Read | File |
 |---|---|
-| The whole project on one page | `docs/01_one_page_summary.pdf` |
-| Full write-up: data, methods, results, recommendations, limits | `docs/02_full_writeup.pdf` |
-| Every table and figure, with 95% intervals | `docs/03_results.pdf` |
-| One-page memo | `docs/memo.pdf` |
+| The whole project on one page | `docs/one page summary.pdf` |
+| Full write-up: data, methods, results, recommendations, limits | `docs/full writeup.pdf` |
+| Every table and figure, with 95% intervals | `docs/results.pdf` |
 | Chart images (fig1 to fig6) | `docs/figures/` |
 
 Figure numbers are the same in every document: Fig 1 complaints by language, Fig 2 negative and mixed reviews, Fig 3 friction in thumbs-up reviews, Fig 4 playtime, Fig 5 sentiment and time windows, Fig 6 AI tags against the hand-checked estimate.
@@ -20,7 +19,8 @@ Figure numbers are the same in every document: Fig 1 complaints by language, Fig
 
 - **Players are overwhelmingly positive.** 96% of 578 reviews (English 195, Japanese 197, Chinese 186) are thumbs-up.
 - **By the AI's labels,** the friction left in thumbs-up reviews centres on late-game grind (9.4%) and thin endgame content (8.1%).
-- **The AI over-tags.** In a blind English hand-check, only 31% (20 to 44%) of the AI's complaint tags matched a hand reading. On the stricter reading, grind, controls/UI, base automation and endgame content each come to about 5 to 6 of 195 English reviews, so they cannot be ranked.
+- **The AI over-tags.** In an English hand-check, only 36% (25 to 50%) of the AI's complaint tags matched a hand reading (31% before five labels were corrected). By hand, endgame content, grind, base automation, controls/UI and Pal behaviour each come to about 4 to 8 of 195 English reviews, so they cannot be ranked.
+- **The mood scores look better than they are.** On 60 random English reviews the AI's sentiment matched the hand reading 96.7% of the time, but always answering "positive" would score 93.3%. On the 39 reviews with an AI complaint tag they agree 27 times (69%).
 - **Languages differ little.** Two gaps clear the intervals, neither holds among negative and mixed reviews, and the Japanese sample covers 3.7 months against about a week for the others.
 - **Japanese and Chinese labels are not validated.** The author does not read either language.
 
@@ -35,7 +35,7 @@ python -m pwvop.charts        # figures fig1 to fig6, saved to docs/figures/
 python -m pytest              # tests
 ```
 
-An optional local dashboard is included (`streamlit run app.py`). It is not deployed and nothing else depends on it.
+A dashboard is included (`streamlit run app.py`), also live at https://pal-ate.streamlit.app/. Nothing else depends on it.
 
 ## Build a new snapshot from scratch
 
@@ -52,12 +52,12 @@ python -m pwvop.import_labels labels_batch1.txt --model "<model name>"
 
 ```
 python -m pwvop.validate sample --n 60 --groups en   # random blind sheet, no model labels shown
-# hand-label the sheet in a spreadsheet, save it as CSV UTF-8, then:
-python scripts/sheet_to_labels.py <sheet.csv> hand.txt
+# hand-label the sheet in a spreadsheet, delete the text column, and save it as hand.txt (CSV UTF-8):
+# id,sentiment,topics with topics separated by |, for example en_0001,mixed,grind|balance
 python -m pwvop.import_labels hand.txt --model human --hand
 python -m pwvop.validate score                       # blind scores
 python -m pwvop.validate topup                       # complaint-tag audit sheet
-# label data/private/validation_topup_blank.csv blind, convert and import it the same way, then:
+# label data/private/validation_topup_blank.csv blind, save and import it the same way, then:
 python -m pwvop.validate score                       # adds the complaint-tag audit
 python -m pwvop.report
 python -m pwvop.charts
@@ -72,12 +72,13 @@ Optional: put re-reviewed reference labels in `data/public/hand_adjudication.csv
 - **Complaint topics and context topics.** Nine topics are complaint topics. Price and controversy are reported as mentions only, because many positive reviews mention them.
 - **Validation.** 60 randomly chosen English reviews were hand-labelled blind by one annotator. After seeing the AI labels, the author re-reviewed every disagreement (`hand_adjudication.csv`). The blind scores are the independent result; the adjudicated scores are optimistic.
 - **Complaint-tag audit (English).** A top-up hand-labelled, blind, every English review with an AI complaint tag (39 reviews, 55 tags) plus a random 87 of the 156 untagged reviews. Precision of the AI's complaint tags is a full count; recall is estimated from the random sample with a bootstrap interval. How each review was drawn is recorded in `validation_design.csv`.
+- **Five corrected labels.** The blind reading called five thumbs-down reviews positive. The author reread them, knowing they were in doubt, and marked all five mixed. The first labels stay in `hand_labels.csv`, the corrections are in `hand_reread.csv`, and `score` reports both.
 - **Uncertainty.** Shares carry 95% Wilson intervals. A language difference is reported only when the intervals do not overlap.
 - **Cross-check.** Review topics are mapped to the Pal Balance Audit's findings in `data/public/audit_findings.csv`. This is descriptive only.
 
 ## Limits
 
-A snapshot, not a trend. Windows differ by language (Japanese spans about 3.7 months, English and Chinese about a week). The sample coincides with a 30% discount, the 2026 Steam Awards period and the days before the 1.1 update. The AI's complaint labels are lenient and were hand-checked in English only. Steam reviewers are self-selected and console players are invisible. About 200 reviews per language limits what can be claimed.
+A snapshot, not a trend. Windows differ by language (Japanese spans about 3.7 months, English and Chinese about a week). The sample coincides with a 30% discount, the 2026 Steam Awards period and the days before the 1.1 update. The AI's complaint labels are lenient, miss some complaints, and were hand-checked in English only. Steam reviewers are self-selected and console players are invisible. About 200 reviews per language limits what can be claimed.
 
 ## Data source and terms
 
@@ -87,11 +88,11 @@ Reviews were fetched on December 4, 2026 from Steam's public `IUserReviewsServic
 
 ```
 pwvop/              collect, export_batches, import_labels, validate, analyze, report, charts, dashboard
-scripts/            normalize_labels.py, sheet_to_labels.py, adjudication_summary.py
-data/public/        committed: labels, review metadata, exclusions, hand labels, adjudication,
+scripts/            normalize_labels.py, adjudication_summary.py
+data/public/        committed: labels, review metadata, exclusions, hand labels, rereads, adjudication,
                     validation scores and design, complaint-tag audit, audit mapping, results/
 data/private/       NOT committed: raw review text, label batches, blind sheets, disagreement lists
-docs/               summary, write-up, results and memo PDFs; figures/ holds the PNG charts
-app.py, examples/   optional local dashboard, and how to embed it in another Streamlit app
+docs/               summary, write-up and results PDFs; figures/ holds the PNG charts
+app.py              dashboard
 tests/              pytest
 ```

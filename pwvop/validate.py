@@ -177,8 +177,42 @@ def complaint_audit(model, hand, exclude=(), group="en", n_boot=5000, seed=11):
     return df
 
 
+def mood_agreement(model, hand, design, exclude=(), group="en"):
+    """How often the AI and the hand reading give the same sentiment, by how the review was drawn.
+    Most reviews are positive, so the random sample is shown next to always answering "positive"."""
+    C = set(config.COMPLAINT_TOPICS)
+    ex = set(exclude)
+    pop = [i for i in model if i.startswith(group + "_") and i not in ex]
+    tagged = {i for i in pop if set(model[i]["topics"].split("|")) & C}
+    read = [i for i in pop if i in hand]
+    same = lambda i: model[i]["sentiment"] == hand[i]["sentiment"]
+    rnd = [i for i in read if design.get(i, "random") == "random"]
+    a, b = [i for i in read if i in tagged], [i for i in read if i not in tagged]
+    unhappy = [i for i in read if model[i]["sentiment"] != "positive"]
+    rows = [("random sample: AI and hand agree", sum(map(same, rnd)), len(rnd)),
+            ("random sample: always answering positive", sum(hand[i]["sentiment"] == "positive" for i in rnd), len(rnd)),
+            ("reviews with an AI complaint tag: AI and hand agree", sum(map(same, a)), len(a)),
+            ("AI says mixed or negative: hand says so too", sum(hand[i]["sentiment"] != "positive" for i in unhappy), len(unhappy))]
+    df = pd.DataFrame([{"measure": m, "k": k, "n": n, "share": k / n if n else float("nan")} for m, k, n in rows])
+    if a and b:
+        est = sum(map(same, a)) / len(a) * len(tagged) + sum(map(same, b)) / len(b) * (len(pop) - len(tagged))
+        df.loc[len(df)] = ["all reviews: estimated agreement", round(est, 1), len(pop), est / len(pop)]
+    return df
+
+
+def read_reread(known_ids):
+    """Labels from the second look at reviews whose first hand label was in doubt (id, sentiment, topics, reason).
+    The first, blind labels stay untouched in hand_labels.csv. A reread is not blind."""
+    rows = labels.read_labels(config.pub() / "hand_reread.csv")
+    lines = "\n".join(f"{i},{r['sentiment']},{r['topics']}" for i, r in rows.items())
+    _, bad = labels.parse_label_text(lines, set(known_ids))
+    if bad:
+        raise SystemExit(f"hand_reread.csv has invalid rows: {bad[:5]}")
+    return rows
+
+
 def adjudicated_reference(hand, adj):
-    """Overlay adjudicated final labels on the original blind hand labels (original stays untouched)."""
+    """Overlay adjudicated or reread labels on the original blind hand labels (original stays untouched)."""
     out = dict(hand)
     for i, r in adj.items():
         if i in hand:
@@ -204,6 +238,7 @@ def main():
     else:
         model = labels.read_labels(config.pub() / "labels.csv")
         hand_all = labels.read_labels(config.pub() / "hand_labels.csv")
+        corrected = adjudicated_reference(hand_all, read_reread(hand_all))
         design = read_design()
         # headline scores use only the original random sample; top-up reviews are not a random sample
         hand = {i: v for i, v in hand_all.items() if design.get(i, "random") == "random"}
@@ -217,7 +252,7 @@ def main():
             if bad:
                 raise SystemExit(f"hand_adjudication.csv has invalid rows: {bad[:5]}")
             refs["adjudicated"] = adjudicated_reference(hand, adj)
-            refs_all_adj = adjudicated_reference(hand_all, adj)
+            refs_all_adj = adjudicated_reference(corrected, adj)
         else:
             refs_all_adj = None
         frames, tframes = [], []
@@ -232,7 +267,7 @@ def main():
         pd.concat(tframes).to_csv(config.pub() / "validation_by_topic.csv", index=False)
         if any(v.startswith("topup") for v in design.values()):
             caf = []
-            for name, ref in (("blind", hand_all), ("adjudicated", refs_all_adj)):
+            for name, ref in (("blind", hand_all), ("corrected", corrected), ("adjudicated", refs_all_adj)):
                 if ref is None:
                     continue
                 ca = complaint_audit(model, ref, exclude=ex)

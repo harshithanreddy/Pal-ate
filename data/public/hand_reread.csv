@@ -1,6 +1,6 @@
 id,sentiment,topics,reason
 en_0001,mixed,content_depth|grind|pal_ai,"artificial grind, poor Pal AI, weak survival side and lack of content depth"
-en_0004,mixed,content_depth,"says the game is repetitive"
+en_0004,mixed,grind,"repetitive, meaning the grind"
 en_0026,mixed,content_depth|other,"gets boring and repetitive; says it should not be tagged as a survival game"
 en_0072,mixed,base_automation|grind|praise,"grind and a very poor crafting system (crafting has no topic of its own; kept under base automation, as in the first reading)"
 en_0107,mixed,crashes_bugs|pal_ai|praise,"system crashes, and Pals getting stuck in walls"

@@ -19,7 +19,7 @@ Figure numbers are the same in every document: Fig 1 complaints by language, Fig
 
 - **Players are overwhelmingly positive.** 96% of 578 reviews (English 195, Japanese 197, Chinese 186) are thumbs-up.
 - **By the AI's labels,** the friction left in thumbs-up reviews centres on late-game grind (9.4%) and thin endgame content (8.1%).
-- **The AI over-tags.** In an English hand-check, only 36% (25 to 50%) of the AI's complaint tags matched a hand reading (31% before five labels were corrected). By hand, endgame content, grind, base automation, controls/UI and Pal behaviour each come to about 4 to 8 of 195 English reviews, so they cannot be ranked.
+- **The AI over-tags.** In an English hand-check, only 38% (27 to 51%) of the AI's complaint tags matched a hand reading (31% before five labels were corrected). By hand, grind, endgame content, base automation, controls/UI and Pal behaviour each come to about 4 to 7 of 195 English reviews, so they cannot be ranked.
 - **The mood scores look better than they are.** On 60 random English reviews the AI's sentiment matched the hand reading 96.7% of the time, but always answering "positive" would score 93.3%. On the 39 reviews with an AI complaint tag they agree 27 times (69%).
 - **Languages differ little.** Two gaps clear the intervals, neither holds among negative and mixed reviews, and the Japanese sample covers 3.7 months against about a week for the others.
 - **Japanese and Chinese labels are not validated.** The author does not read either language.
